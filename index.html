@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827"><title>Narrateur TikTok</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1020;color:#f8fafc;font:16px system-ui,-apple-system,sans-serif}
+main{max-width:680px;margin:auto;padding:28px 18px 50px}.tag{color:#a5b4fc;font-weight:700;letter-spacing:.12em;font-size:12px}
+h1{font-size:34px;line-height:1.08;margin:12px 0}p{color:#cbd5e1;line-height:1.5}
+.panel{background:#151d31;border:1px solid #29344e;border-radius:20px;padding:20px;margin-top:22px}
+label{display:block;font-weight:650;margin:14px 0 8px}input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #3b4864;background:#0e1729;color:white;font-size:16px}
+button{width:100%;border:0;border-radius:13px;padding:16px;margin-top:18px;background:#8b5cf6;color:white;font-size:17px;font-weight:750}
+button:disabled{opacity:.55}small{color:#94a3b8}.status{margin-top:15px;color:#c4b5fd}.result{white-space:pre-wrap;background:#0e1729;padding:14px;border-radius:12px;margin-top:14px}video{width:100%;margin-top:14px;border-radius:14px}
+</style></head><body><main>
+<div class="tag">TON STUDIO IA</div><h1>Ta vidéo.<br>Une narration. Un montage.</h1>
+<p>Importe une vidéo TikTok enregistrée sur ton iPhone. Le bot observe les scènes, écrit une narration en français simple, crée la voix off et ajoute des sous-titres.</p>
+<div class="panel"><form id="form">
+<label for="video">1. Choisir ta vidéo</label><input id="video" name="video" type="file" accept="video/mp4,video/quicktime,video/webm" required>
+<label for="voice">2. Choisir la voix</label><select id="voice" name="voice"><option value="alloy">Voix naturelle – Alloy</option><option value="nova">Voix féminine – Nova</option><option value="onyx">Voix masculine – Onyx</option><option value="echo">Voix masculine – Echo</option><option value="shimmer">Voix douce – Shimmer</option></select>
+<button id="go">Analyser et créer le montage</button><div class="status" id="status"></div>
+<div id="narration"></div><div id="output"></div>
+</form></div>
+<p><small>Conseil : pour commencer, utilise une vidéo courte (30 à 90 secondes). Le lien TikTok seul n'est pas traité ici : importe le fichier vidéo, car TikTok peut bloquer l'accès automatisé aux liens.</small></p>
+</main><script>
+const form=document.querySelector('#form'),btn=document.querySelector('#go'),status=document.querySelector('#status');
+form.addEventListener('submit',async e=>{e.preventDefault();if(!document.querySelector('#video').files.length)return;
+btn.disabled=true;status.textContent='Analyse des images et création de la narration… cela peut prendre quelques minutes.';
+document.querySelector('#narration').innerHTML='';document.querySelector('#output').innerHTML='';
+try{const data=new FormData(form);const r=await fetch('/create',{method:'POST',body:data});const j=await r.json();if(!r.ok)throw new Error(j.detail||'Erreur');
+document.querySelector('#narration').innerHTML='<h3>Ta narration</h3><div class="result"></div>';document.querySelector('.result').textContent=j.narration;
+document.querySelector('#output').innerHTML='<h3>Vidéo montée</h3><video controls playsinline src="'+j.video_url+'"></video><p><a style="color:#c4b5fd" href="'+j.video_url+'" download>Télécharger la vidéo montée</a></p>';
+status.textContent='Terminé !';}catch(err){status.textContent='Erreur : '+err.message;}finally{btn.disabled=false;}})
+</script></body></html>
